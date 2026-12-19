@@ -6,7 +6,7 @@ DATOS    := data/facebook_combined.txt
 SRC := src/grafo.cpp src/bfs.cpp src/dfs.cpp
 OBJ := $(SRC:src/%.cpp=$(BUILD)/%.o)
 
-.PHONY: all test descargar experimentos clean
+.PHONY: all descargar experimentos test clean
 
 all: redsocial
 
@@ -17,17 +17,24 @@ $(BUILD)/%.o: src/%.cpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-test: $(OBJ)
-	$(CXX) $(CXXFLAGS) -Isrc -o $(BUILD)/test_grafo tests/test_grafo.cpp $(OBJ)
-	./$(BUILD)/test_grafo
-
 descargar:
 	python3 scripts/descargar_datos.py
 
 # Regenera todos los CSV de results/ (pendiente de definir los parametros finales)
 experimentos: redsocial
+	@mkdir -p results
 	./redsocial distancias $(DATOS)
 	./redsocial robustez $(DATOS)
 
+test: test_grafo test_bfs
+	./test_grafo
+	./test_bfs
+
+test_grafo: tests/test_grafo.cpp src/grafo.cpp
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ $^
+
+test_bfs: tests/test_bfs.cpp src/grafo.cpp src/bfs.cpp
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ $^
+
 clean:
-	rm -rf $(BUILD) redsocial
+	rm -rf $(BUILD) redsocial test_grafo test_bfs t[1-6].txt
