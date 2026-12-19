@@ -1,10 +1,20 @@
 # Datos descargados (se regeneran con scripts/descargar_datos.py)
 data/
 
+# Resultados de los experimentos: CSV y figuras (se regeneran con make experimentos y scripts/graficar.py)
+results/
+
 # Compilación
 build/
 redsocial
 *.o
+
+# Ejecutables de los tests (se compilan en la raíz con -o test_grafo / -o test_bfs)
+/test_grafo
+/test_bfs
+
+# Ficheros temporales que crea tests/test_grafo.cpp en el directorio donde se ejecuta
+/t[1-6].txt
 
 # Python
 .venv/

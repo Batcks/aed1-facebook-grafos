@@ -2,7 +2,7 @@
 ## 1. Herramientas utilizadas
 | Herramienta | Uso principal |
 |---|---|
-| Claude | Planificación del proyecto (objetivo, preguntas, algoritmos, experimentos, reparto y fases), análisis de las fuentes de la actividad y del dataset, generación del esqueleto del repositorio y asesoramiento sobre su configuración |
+| Claude | Planificación del proyecto (objetivo, preguntas, algoritmos, experimentos, reparto y fases), análisis de las fuentes de la actividad y del dataset, generación del esqueleto del repositorio y asesoramiento sobre su configuración, revisión del script de descarga, propuesta de implementación del lector de grafos y de BFS con sus tests, y ajuste del `.gitignore` |
 | ChatGPT | No consta su uso en este registro (completar si el equipo lo utilizó) |
 | Otras | No consta su uso en este registro (completar si procede) |
 ## 2. Registro de aportaciones relevantes
@@ -73,27 +73,113 @@
 - **Verificación:** La IA no ejecutó el Makefile modificado propuesto (se basa en el Makefile que sí compiló, IA-002, sin el objetivo `test`). Las verificaciones sugeridas (comparación con SNAP, comprobaciones a mano, `assert`) están pendientes de realizar y de documentar en la memoria.
 - **Modificaciones realizadas por los estudiantes:** Pendiente de completar.
 - **Archivos afectados:** `Makefile`, `README.md` y `.gitignore` (cambios propuestos; no consta su aplicación).
-[Duplicar este bloque para cada aportación relevante: IA-004, IA-005...]
+
+### IA-004 — Revisión de `scripts/descargar_datos.py` y contrato de lectura del grafo
+- **Fecha:** No consta la fecha de esta conversación (completar).
+- **Integrante:** A (indicado por el propio integrante en la conversación; el contrato de lectura afecta también a B).
+- **Herramienta:** Claude (Anthropic). El modelo exacto no consta para todas las intervenciones.
+- **Fase:** T3 (T3.1, descarga y comprobación de datos).
+- **Objetivo:** Revisar el script de descarga y comprobación del dataset y fijar el formato de lectura del grafo antes de implementar `grafo.*`.
+- **Trabajo solicitado a la IA:** A pegó el contenido de `descargar_datos.py` y preguntó si hacía falta algo más.
+- **Aportación de la IA:**
+  - Valoración general del script (comprueba bucles, duplicados y aristas en ambos sentidos, que condicionan la lectura en C++).
+  - Mejoras propuestas: descarga atómica con fichero temporal; captura de errores si el fichero no es un `.gz` válido o si `--fichero` apunta al propio destino (`SameFileError`); comprobación automática contra 4039 nodos y 88234 aristas con código de salida 0/1; protección ante un fichero sin aristas; impresión y fijación del SHA-256 para garantizar la reproducibilidad.
+  - Aviso de que las cifras 4039 y 88234 son las publicadas por SNAP y deben confirmarse en su página, y de que solo vale como dato comprobado lo que imprima el script del equipo.
+  - Detección de la discrepancia entre el enlace de las instrucciones (`aedumu.github.io`) y el del enunciado del PDF (`aed-umu.github.io`).
+  - Propuesta de contrato de lectura para confirmar con B: una arista `u v` por línea, se ignoran líneas vacías y comentarios `#`, grafo no dirigido con cada arista en ambas listas, bucles ignorados, duplicados eliminados, `vector<vector<int>>` con `n` y `m`, y remapeo de ids solo si no son contiguos.
+- **Uso de la aportación:** Utilizada parcialmente. El contrato de lectura propuesto sirvió de base para `grafo.*` (IA-005), cuyo test A ejecutó sin errores. No consta qué mejoras concretas del script (descarga atómica, captura de errores, comprobación automática, SHA-256) se aplicaron. El script que A pegó coincide con el entregado en IA-002.
+- **Revisión humana:** A revisó el script y lo sometió a revisión de la IA. No consta que B haya confirmado el contrato de lectura. Pendiente.
+- **Verificación:**
+  - La IA no ejecutó el script en esta intervención ni dio por verificadas las cifras de SNAP.
+  - A ejecutó los tests del proyecto (ver IA-005 e IA-006) sin errores y con el comportamiento esperado. Esos tests no ejercitan `descargar_datos.py`.
+  - No consta que el equipo haya ejecutado el script con el dataset real ni comparado su salida con las cifras de SNAP. Pendiente.
+- **Modificaciones realizadas por los estudiantes:** Ninguna constatada.
+- **Archivos afectados:** `scripts/descargar_datos.py` (cambios propuestos; no consta su aplicación).
+
+### IA-005 — Lector de grafos (`grafo.hpp`, `grafo.cpp`) y test
+- **Fecha:** No consta la fecha de esta conversación (completar).
+- **Integrante:** A (indicado por el propio integrante en la conversación; la interfaz es común con B).
+- **Herramienta:** Claude (Anthropic). El modelo exacto no consta para todas las intervenciones.
+- **Fase:** T3 (T3.1 y T3.2: lectura y preprocesado del grafo).
+- **Objetivo:** Disponer de `leer_grafo`, base de BFS y DFS.
+- **Trabajo solicitado a la IA:** A pidió `grafo.hpp` y `grafo.cpp` completados, a partir de las carpetas `src` y `scripts` del proyecto.
+- **Aportación de la IA:**
+  - `grafo.hpp` con la misma interfaz (campos `n` y `m`, `Mascara`) y el contrato ampliado en comentarios: `n` = id máximo + 1, ids sin aristas quedan como vértices aislados, sin remapeo, bucles y duplicados descartados, errores con `std::runtime_error`, coste O(m log m).
+  - `grafo.cpp`: lectura línea a línea, validación de ids, construcción de listas en ambos sentidos, ordenación y eliminación de duplicados. El límite de seguridad `MAX_ID` (100 millones) es una decisión de la IA, no del equipo.
+  - `tests/test_grafo.cpp` con casos de comentario, línea vacía, CRLF, arista en ambos sentidos, bucle, duplicado, ids no contiguos y errores de formato, con resultados esperados calculados a mano por la IA (el test escribe ficheros temporales `t1.txt` a `t6.txt` en el directorio actual).
+  - Instrucciones de compilación y ejecución, y lista de comprobaciones con el dataset real.
+- **Uso de la aportación:** Aceptada. A utilizó el código de `grafo.*` y el test `tests/test_grafo.cpp` y los ejecutó. No consta si se modificó el código. Queda por decidir si `tests/` se incluye en el repositorio, dado que el equipo había decidido no incluir tests ejecutables (IA-002).
+- **Revisión humana:** A ejecutó el test. No consta una revisión del código ni de los resultados esperados del test por parte de B. Pendiente.
+- **Verificación:**
+  - La IA no compiló ni ejecutó el código en esta intervención.
+  - A ejecutó `test_grafo`: sin errores, con el comportamiento esperado. Esto confirma que el lector cumple los casos del test (comentarios, línea vacía, CRLF, aristas repetidas en ambos sentidos, bucles, ids no contiguos y errores de formato). No consta la fecha ni la forma exacta de compilación.
+  - Pendiente: comprobar con el dataset real que `n` y `m` coinciden con los de `descargar_datos.py`, y si los ids son contiguos (si no lo son habría vértices aislados que afectarían a las medias).
+- **Modificaciones realizadas por los estudiantes:** Ninguna constatada.
+- **Archivos afectados:** `src/grafo.hpp`, `src/grafo.cpp` y `tests/test_grafo.cpp`. Esta versión del test es distinta de la eliminada en IA-002. Ficheros temporales generados al ejecutar el test: `t1.txt` a `t6.txt`.
+
+### IA-006 — Implementación de BFS y del subcomando `distancias`
+- **Fecha:** No consta la fecha de esta conversación (completar).
+- **Integrante:** A (indicado por el propio integrante en la conversación).
+- **Herramienta:** Claude (Anthropic). El modelo exacto no consta para todas las intervenciones.
+- **Fase:** T3 (T3.2 algoritmos; T3.3 salida de resultados en CSV).
+- **Objetivo:** Implementar la parte A (BFS y grados de separación) sobre las interfaces ya acordadas.
+- **Trabajo solicitado a la IA:** A pidió `bfs.hpp` y `bfs.cpp` implementados teniendo en cuenta `grafo.hpp` y `grafo.cpp`.
+- **Aportación de la IA:**
+  - `bfs_distancias` con `std::queue` (O(n + m)) y soporte de máscara de vértices activos.
+  - `distancias_todos_pares` (n BFS; cada par no ordenado se cuenta dos veces y se divide entre 2; O(n (n + m))).
+  - `distancias_muestreadas` con Fisher–Yates parcial propio sobre `mt19937` con semilla fija; con k mayor o igual que el número de vértices equivale a todos los pares. En modo muestreado el histograma cuenta pares (origen, destino) y el diámetro es una cota inferior.
+  - Diámetro efectivo como percentil 90 con interpolación lineal. La IA lo presentó como la definición de SNAP, sin verificarlo en la conversación. Es la decisión que quedó pendiente en IA-001.
+  - `cmd_distancias` con opciones `--muestras`, `--semilla` y `--salida`, que escribe dos CSV: `distancias_histograma.csv` (`distancia,pares`) y `distancias_resumen.csv` (`metrica,valor`). Esto separa en dos ficheros lo que el reparto describía como un único CSV, por decisión de la IA.
+  - Comentarios ampliados en `bfs.hpp` (las firmas no cambian).
+  - `tests/test_bfs.cpp` con un grafo de 5 nodos construido a mano y resultados esperados calculados a mano por la IA (10 pares, media 1,8, diámetro 3, diámetro efectivo 2,5), además de máscara, muestreo reproducible y errores.
+  - Instrucciones de compilación, de prueba extremo a extremo y de ejecución sobre el dataset real.
+- **Uso de la aportación:** Aceptada. A utilizó el código de `bfs.*` y el test `tests/test_bfs.cpp` y los ejecutó. No consta si se modificó el código.
+- **Revisión humana:** A ejecutó el test. No consta una revisión del código por parte de B. Pendiente confirmar con B las decisiones señaladas abajo.
+- **Verificación:**
+  - La IA indicó expresamente que no compiló ni ejecutó el código; los resultados esperados del test son cálculos manuales suyos.
+  - A ejecutó `test_bfs`: sin errores, con el comportamiento esperado. Esto confirma que el código coincide con las distancias, el histograma, la media, el diámetro y el diámetro efectivo calculados a mano para el grafo de 5 nodos, y con los casos de máscara, muestreo reproducible y errores. No consta la fecha ni la forma exacta de compilación.
+  - No consta la ejecución del programa sobre el dataset real. Pendiente: contrastar diámetro y diámetro efectivo con los publicados por SNAP (leídos en su página), comprobar `pares` frente a n(n−1)/2 para saber si el grafo es conexo, comprobar que `--muestras` mayor o igual que n coincide con todos los pares sobre el dataset, y medir el tiempo del cálculo exacto antes de decidir si hace falta muestrear.
+- **Decisiones abiertas:** Confirmar con B la definición del diámetro efectivo y el formato de los dos CSV (y reflejarlo en la sección "Formato de resultados" del README). Sigue sin confirmarse la versión de C++ y el uso de la STL (el código usa C++17, la STL y `std::filesystem`).
+- **Modificaciones realizadas por los estudiantes:** Ninguna constatada.
+- **Archivos afectados:** `src/bfs.hpp`, `src/bfs.cpp` y `tests/test_bfs.cpp`. Salidas previstas al ejecutar el programa: `results/distancias_histograma.csv` y `results/distancias_resumen.csv` (no consta que se hayan generado).
+
+### IA-007 — Ajuste del `.gitignore` para ficheros generados
+- **Fecha:** No consta la fecha de esta conversación (completar).
+- **Integrante:** A (indicado por el propio integrante en la conversación).
+- **Herramienta:** Claude (Anthropic). El modelo exacto no consta para todas las intervenciones.
+- **Fase:** T3 (configuración del repositorio).
+- **Objetivo:** Evitar que se suban al repositorio los ficheros generados al compilar y ejecutar el proyecto y sus pruebas.
+- **Trabajo solicitado a la IA:** Modificar el `.gitignore` para excluir lo generado en la ejecución normal del proyecto y de las pruebas.
+- **Aportación de la IA:** Nuevas reglas para `results/`, los ejecutables de test `/test_grafo` y `/test_bfs`, y los ficheros temporales `/t[1-6].txt` que crea `test_grafo`. Advirtió de que un `.gitignore` no deja de rastrear ficheros ya añadidos (hay que usar `git rm --cached`), de que ignorar `results/` obliga a regenerar los resultados con `make experimentos`, y de que `tests/` no se ignora por ser código fuente.
+- **Uso de la aportación:** No consta si se aplicó el `.gitignore` propuesto. Los ficheros que cubre (ejecutables de test y `t1.txt` a `t6.txt`) son los que genera la ejecución de los tests que A realizó (IA-005 e IA-006).
+- **Revisión humana:** No consta. Pendiente.
+- **Verificación:** La IA no la probó. A ejecutó los tests, pero no consta que se haya comprobado con `git status` o `git check-ignore -v` que los ficheros generados queden ignorados. Pendiente.
+- **Modificaciones realizadas por los estudiantes:** Ninguna constatada.
+- **Archivos afectados:** `.gitignore` (cambio propuesto; no consta su aplicación).
+
+[Duplicar este bloque para cada aportación relevante: IA-008, IA-009...]
 ## 3. Resumen del uso de IA por fases
 - **T1 — Objetivo y planificación:** Claude propuso el objetivo, las preguntas de investigación, los experimentos, la arquitectura, el reparto y el plan por fases (IA-001). El equipo redujo el alcance a BFS y DFS con un experimento de robustez.
 - **T2 — Selección y estudio de datos:** Claude resumió las características del dataset ego-Facebook a partir de la página de SNAP y señaló limitaciones (muestra de encuestados, egos conectados a todos sus amigos). La verificación con los datos descargados está pendiente (IA-001).
-- **T3 — Preprocesamiento, algoritmos y visualización:** Claude generó el esqueleto del repositorio, las interfaces comunes y un script de descarga y comprobación de datos (IA-002), y asesoró sobre su configuración (IA-003). Los algoritmos BFS y DFS siguen sin implementar según esta conversación.
+- **T3 — Preprocesamiento, algoritmos y visualización:** Claude generó el esqueleto del repositorio, las interfaces comunes y un script de descarga y comprobación de datos (IA-002), y asesoró sobre su configuración (IA-003). Después revisó el script de descarga (IA-004) y propuso el lector de grafos con su test (IA-005), BFS con el subcomando `distancias` y su test (IA-006) y el ajuste del `.gitignore` (IA-007). A ejecutó los tests de `grafo.*` y `bfs.*` sin errores. Siguen pendientes la ejecución sobre el dataset real y la revisión por B. DFS sigue sin implementar según esta conversación.
 - **T4 — Experimentación y conclusiones:** Sin uso de IA registrado hasta la fecha.
-- **T5 — Documentación:** Claude redactó el README inicial y una plantilla de registro dentro del esqueleto (IA-002). Queda pendiente la memoria.
+- **T5 — Documentación:** Claude redactó el README inicial y una plantilla de registro dentro del esqueleto (IA-002). Queda pendiente la memoria y actualizar el README con el formato de los dos CSV (IA-006).
 ## 4. Verificación y responsabilidad
 Estado provisional, a actualizar cuando se implementen los algoritmos y se ejecuten los experimentos.
-- **Hecho:** el equipo tomó las decisiones de alcance y reparto (IA-001) y eliminó del esqueleto los tests y la carpeta de resultados (IA-002). Por su parte, Claude compiló el esqueleto y probó la lógica del script con datos ficticios.
-- **Pendiente:** ejecutar el script de descarga con el dataset real, compilar y ejecutar el proyecto en el equipo del equipo, y contrastar los resultados de nuestras implementaciones con las estadísticas de SNAP.
-- **Pendiente:** describir en este apartado las pruebas y procedimientos reales realizados por el equipo, y registrar las aportaciones de IA no verificadas o descartadas.
+- **Hecho:** el equipo tomó las decisiones de alcance y reparto (IA-001) y eliminó del esqueleto los tests y la carpeta de resultados (IA-002). Claude compiló el esqueleto y probó la lógica del script con datos ficticios. El miembro A ejecutó `test_grafo` y `test_bfs` (IA-005 e IA-006) sin errores y con el comportamiento esperado, lo que confirma que `grafo.*` y `bfs.*` cumplen los casos de prueba, incluidas las distancias del grafo de 5 nodos calculadas a mano.
+- **Pendiente:** ejecutar el script de descarga con el dataset real, ejecutar el programa sobre ese dataset y contrastar los resultados de nuestras implementaciones con las estadísticas de SNAP.
+- **Pendiente:** describir en este apartado las pruebas y procedimientos reales realizados por el equipo (fecha, comandos y entorno de las ejecuciones de A), y registrar las aportaciones de IA no verificadas o descartadas.
+- **Pendiente (IA-004 a IA-007):** revisión por B del código de `grafo.*` y `bfs.*`; comprobar que `n` y `m` sobre el dataset coinciden con la salida de `descargar_datos.py`; confirmar con B el contrato de lectura, la definición del diámetro efectivo y el formato de los CSV; comprobar el `.gitignore` con `git status`.
 ## 5. Resumen final
 - **Herramientas utilizadas:** Claude. No consta el uso de otras.
-- **Tareas en las que se utilizó IA:** Análisis de las fuentes, definición del alcance y del plan, reparto de tareas, generación del esqueleto del repositorio y asesoramiento sobre su configuración.
-- **Código generado o asistido por IA:** Hasta la fecha, el esqueleto del repositorio: interfaces `.hpp`, stubs `.cpp`, `main.cpp`, `Makefile`, `scripts/descargar_datos.py` y `scripts/graficar.py` (stub). Los algoritmos BFS y DFS no están implementados según esta conversación.
-- **Revisión y modificaciones del equipo:** Reducción del alcance a dos algoritmos, asignación de roles, decisión de repositorio público y eliminación de `tests/` y `results/`. El resto de la revisión está pendiente de documentar.
-- **Métodos de verificación:** Previstos: comparación con las estadísticas de SNAP, comprobaciones a mano sobre grafos pequeños y `assert` internos. Ninguno consta como ejecutado por el equipo.
+- **Tareas en las que se utilizó IA:** Análisis de las fuentes, definición del alcance y del plan, reparto de tareas, generación del esqueleto del repositorio y asesoramiento sobre su configuración, revisión del script de descarga, propuesta de implementación del lector de grafos y de BFS con sus tests, y ajuste del `.gitignore`.
+- **Código generado o asistido por IA:** El esqueleto del repositorio: interfaces `.hpp`, stubs `.cpp`, `main.cpp`, `Makefile`, `scripts/descargar_datos.py` y `scripts/graficar.py` (stub). Además `src/grafo.*`, `src/bfs.*` (incluido `cmd_distancias`), `tests/test_grafo.cpp` y `tests/test_bfs.cpp`, cuyos tests ejecutó A sin errores. DFS no está implementado según esta conversación.
+- **Revisión y modificaciones del equipo:** Reducción del alcance a dos algoritmos, asignación de roles, decisión de repositorio público, eliminación de `tests/` y `results/`, y ejecución de los tests de `grafo.*` y `bfs.*` por A. El resto de la revisión está pendiente de documentar.
+- **Métodos de verificación:** Ejecutados por A: `test_grafo` y `test_bfs` (grafos pequeños con resultados calculados a mano, como el de 5 nodos). Previstos y pendientes: comparación con las estadísticas de SNAP sobre el dataset real y `assert` internos adicionales.
 - **Limitaciones o errores detectados:**
   - La IA no pudo probar la descarga real del dataset.
   - Solo leyó el README del repositorio de ejemplo, no su código.
   - Las cifras derivadas (grado medio, número ciclomático) y las hipótesis no están verificadas con los datos.
-  - Quedan pendientes dos decisiones técnicas: STL y versión de C++, y definición del diámetro efectivo.
+  - Quedan pendientes dos decisiones técnicas: STL y versión de C++, y confirmación de la definición del diámetro efectivo propuesta en IA-006.
+  - Los tests de IA-005 e IA-006 pasaron, pero no consta su ejecución sobre el dataset real, y la equivalencia del diámetro efectivo propuesto con el de SNAP no está verificada.
   - El dataset es una muestra sesgada de Facebook, por lo que las conclusiones no se pueden generalizar.
