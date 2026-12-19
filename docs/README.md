@@ -49,6 +49,7 @@ Los experimentos usan semillas fijas, por lo que dos ejecuciones producen los mi
 ```
 src/      grafo.*  (lectura, listas de adyacencia)   bfs.*  (A)   dfs.*  (B)   main.cpp
 scripts/  descargar_datos.py (A)   graficar.py (B)
+tests/    test_grafo.cpp, test_bfs.cpp  (pruebas con assert; `make test`, ejecutar desde la raiz)
 docs/     memoria.pdf, README.md y registro_ia.md
 data/     datos descargados (no se suben a Git)
 results/  CSV y figuras generados (se crea con `make experimentos`)
@@ -64,13 +65,14 @@ requirements.txt   dependencias de Python
 | Python | `descargar_datos.py` | `graficar.py` |
 | Memoria | Datos y BFS | DFS y robustez |
 
-Las decisiones importantes y la integracion del codigo se revisan entre ambos.
+Las decisiones importantes y la integracion del codigo se revisan entre ambos. Todo lo relacionado con el repositorio en GitHub (creacion, configuracion, subida de ficheros y mantenimiento) ha sido realizado por A. B ha trabajado sobre una copia local y ha entregado su parte a A para su inclusión en el repositorio.
 
 ## Formato de resultados
 
 Los subcomandos escriben CSV con cabecera en `results/` (la carpeta se crea con `make experimentos`).
 
 - `results/distancias_histograma.csv`: `distancia,pares`
+- `results/distancias_resumen.csv`: `metrica,valor`, con las métricas `vertices`, `aristas`, `modo`, `origenes`, `semilla` (solo en modo muestreado), `pares`, `media`, `diametro` y `diametro_efectivo`
 - `results/robustez.csv`: `estrategia,semilla,porcentaje_eliminado,tam_mayor_componente,num_componentes`
 
 ## Datos y referencia
@@ -80,4 +82,4 @@ Dataset: https://snap.stanford.edu/data/ego-Facebook.html (datos anonimizados; n
 
 ## Uso de IA
 
-Documentado en [`docs/registro_ia.md`](docs/registro_ia.md).
+Documentado en [`registro_ia.md`](registro_ia.md).
