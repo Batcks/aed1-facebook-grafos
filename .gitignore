@@ -1,0 +1,18 @@
+# Datos descargados (se regeneran con scripts/descargar_datos.py)
+data/
+
+# Compilación
+build/
+redsocial
+*.o
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
