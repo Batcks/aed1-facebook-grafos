@@ -1,0 +1,9 @@
+# Dependencias de Python (solo para generar las figuras con scripts/graficar.py).
+# El nucleo (BFS, DFS, robustez) es C++17 con la biblioteca estandar: no necesita nada mas.
+# scripts/descargar_datos.py usa solo la biblioteca estandar de Python.
+#
+# Requiere Python >= 3.9.  Instalacion:  pip install -r requirements.txt
+# Se usan limites inferiores (no versiones exactas) para que pip encuentre binarios
+# precompilados en cualquier version reciente de Python y sistema operativo.
+matplotlib>=3.9
+pandas>=2.2.3

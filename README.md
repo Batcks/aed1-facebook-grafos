@@ -3,8 +3,6 @@
 Estudio de la red ego-Facebook de SNAP (4039 usuarios, 88234 amistades) con dos algoritmos de recorrido
 de grafos implementados en C++: **BFS** (grados de separacion) y **DFS** (componentes y robustez).
 
-> Estado: esqueleto inicial. Los algoritmos estan pendientes de implementar.
-
 ## Preguntas de investigacion
 
 1. **BFS.** Cuantos grados de separacion hay entre usuarios: distribucion de distancias, media, diametro y diametro efectivo.
@@ -14,19 +12,36 @@ Los resultados se validan contra las estadisticas publicadas por SNAP.
 
 ## Requisitos
 
-- `g++` con soporte C++17 y `make` (Linux, macOS o WSL)
-- Python 3 (descarga de datos). `matplotlib` y `pandas` para las graficas.
+- `g++` con soporte C++17 y `make` (Linux, macOS o WSL). El nucleo en C++ solo usa la biblioteca estandar.
+- Python 3.9 o superior, con conexion a Internet la primera vez (descarga del dataset e instalacion de paquetes).
+- Paquetes de Python (solo para las graficas): `matplotlib` y `pandas`, listados en `requirements.txt`.
+  `scripts/descargar_datos.py` no necesita ningun paquete externo.
 
 ## Reproducir los resultados
 
+Desde la raiz del repositorio:
+
 ```bash
+# 1. Entorno virtual de Python (recomendado, evita tocar el Python del sistema)
+python3 -m venv .venv
+source .venv/bin/activate              # Windows (PowerShell): .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 2. Datos, compilacion y experimentos
 python3 scripts/descargar_datos.py     # descarga y comprueba data/facebook_combined.txt
 make                                   # compila ./redsocial
 make experimentos                      # genera los CSV en results/
+
+# 3. Figuras
 python3 scripts/graficar.py            # genera las figuras en results/
 ```
 
+Si no hay acceso a Internet, descargar `facebook_combined.txt.gz` manualmente desde SNAP y usar
+`python3 scripts/descargar_datos.py --fichero RUTA/facebook_combined.txt.gz`.
+
 Uso directo: `./redsocial <distancias|robustez> data/facebook_combined.txt [opciones]`
+
+Los experimentos usan semillas fijas, por lo que dos ejecuciones producen los mismos CSV.
 
 ## Estructura
 
@@ -35,6 +50,8 @@ src/      grafo.*  (lectura, listas de adyacencia)   bfs.*  (A)   dfs.*  (B)   m
 scripts/  descargar_datos.py (A)   graficar.py (B)
 docs/     memoria.pdf y registro_ia.md
 data/     datos descargados (no se suben a Git)
+results/  CSV y figuras generados (se crea con `make experimentos`)
+requirements.txt   dependencias de Python
 ```
 
 ## Reparto del trabajo
@@ -46,7 +63,7 @@ data/     datos descargados (no se suben a Git)
 | Python | `descargar_datos.py` | `graficar.py` |
 | Memoria | Datos y BFS | DFS y robustez |
 
-Cada uno trabaja en su rama y fusiona con pull request revisado por el otro.
+Las decisiones importantes y la integracion del codigo se revisan entre ambos.
 
 ## Formato de resultados
 
