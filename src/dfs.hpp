@@ -17,5 +17,10 @@ bool tiene_ciclo(const Grafo& g, const Mascara* activo = nullptr);
 std::vector<int> orden_aleatorio(int n, unsigned semilla);   // Fisher-Yates propio sobre mt19937
 std::vector<int> orden_por_grado(const Grafo& g);            // grado decreciente (desempate: id menor)
 
-// Subcomando "robustez" del programa: escribe CSV en results/.
+// Subcomando "robustez": ./redsocial robustez <fichero> [--repeticiones R] [--semilla S] [--salida DIR]
+//   Elimina el 1, 2, 5, 10, 20 y 30 % de los vertices con dos estrategias: aleatoria (R repeticiones
+//   con semillas S, S+1, ..., S+R-1) y por mayor grado (una sola pasada; los grados se calculan una
+//   vez sobre el grafo original).  Defecto: R = 20, S = 42, salida "results".
+// Escribe DIR/robustez.csv (estrategia,semilla,porcentaje_eliminado,tam_mayor_componente,num_componentes);
+// la semilla va vacia en "mayor_grado" porque es determinista.
 int cmd_robustez(const Grafo& g, const std::vector<std::string>& args);
