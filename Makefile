@@ -20,9 +20,11 @@ $(BUILD)/%.o: src/%.cpp
 descargar:
 	python3 scripts/descargar_datos.py
 
+# Regenera todos los CSV de results/ (pendiente de definir los parametros finales)
 experimentos: redsocial
 	@mkdir -p results
 	./redsocial distancias $(DATOS)
+	./redsocial distancias $(DATOS) --muestras 400 --semilla 42 --salida results/muestreo
 	./redsocial robustez $(DATOS)
 
 test: test_grafo test_bfs test_dfs

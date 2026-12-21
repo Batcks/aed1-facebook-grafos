@@ -74,6 +74,7 @@ Los subcomandos escriben CSV con cabecera en `results/` (la carpeta se crea con 
 - `results/distancias_histograma.csv`: `distancia,pares`
 - `results/distancias_resumen.csv`: `metrica,valor`, con las métricas `vertices`, `aristas`, `modo`, `origenes`, `semilla` (solo en modo muestreado), `pares`, `media`, `diametro` y `diametro_efectivo`
 - `results/robustez.csv`: `estrategia,semilla,porcentaje_eliminado,tam_mayor_componente,num_componentes`
+- `results/muestreo/`: los mismos dos CSV de distancias, calculados con BFS desde 400 origenes (semilla 42)
 
 ## Datos y referencia
 

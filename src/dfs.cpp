@@ -198,7 +198,8 @@ int cmd_robustez(const Grafo& g, const std::vector<std::string>& args) {
     if (!out) throw std::runtime_error("no se puede escribir " + ruta);
     out << "estrategia,semilla,porcentaje_eliminado,tam_mayor_componente,num_componentes\n";
 
-    const int porcentajes[] = {1, 2, 5, 10, 20, 30};
+    // El 0 % es la red original, como punto de referencia.
+    const int porcentajes[] = {0, 1, 2, 5, 10, 20, 30};
 
     // Elimina los primeros k vertices de `orden` (k = porcentaje * n / 100, entero) y mide
     // la mayor componente y el numero de componentes de lo que queda.
@@ -226,7 +227,12 @@ int cmd_robustez(const Grafo& g, const std::vector<std::string>& args) {
     // Es determinista, asi que la semilla va vacia.
     evaluar("mayor_grado", "", orden_por_grado(g));
 
+    int componentes_original = 0;
+    componentes_dfs(g, componentes_original);
+
     std::cout << "Grafo: n=" << g.n << " m=" << g.m << "\n";
+    std::cout << "Red original: " << componentes_original << " componente(s) conexa(s), "
+              << (tiene_ciclo(g) ? "con" : "sin") << " ciclos\n";
     std::cout << "Robustez: " << repeticiones << " repeticiones aleatorias (semilla " << semilla
               << ") y ataque por mayor grado\n";
     std::cout << "Escrito " << ruta << "\n";
