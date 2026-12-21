@@ -30,7 +30,7 @@ pip install -r requirements.txt
 # 2. Datos, compilacion y experimentos
 python3 scripts/descargar_datos.py     # descarga y comprueba data/facebook_combined.txt
 make                                   # compila ./redsocial
-make test                              # compila y ejecuta test_grafo y test_bfs
+make test                              # compila y ejecuta test_grafo, test_bfs y test_dfs
 make experimentos                      # genera los CSV en results/
 
 # 3. Figuras
@@ -49,7 +49,7 @@ Los experimentos usan semillas fijas, por lo que dos ejecuciones producen los mi
 ```
 src/      grafo.*  (lectura, listas de adyacencia)   bfs.*  (A)   dfs.*  (B)   main.cpp
 scripts/  descargar_datos.py (A)   graficar.py (B)
-tests/    test_grafo.cpp, test_bfs.cpp  (pruebas con assert; `make test`, ejecutar desde la raiz)
+tests/    test_grafo.cpp, test_bfs.cpp, test_dfs.cpp  (pruebas; `make test`, ejecutar desde la raiz)
 docs/     memoria.pdf, README.md y registro_ia.md
 data/     datos descargados (no se suben a Git)
 results/  CSV y figuras generados (se crea con `make experimentos`)

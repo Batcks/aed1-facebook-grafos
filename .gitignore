@@ -12,6 +12,7 @@ redsocial
 # Ejecutables de los tests (se compilan en la raíz con -o test_grafo / -o test_bfs)
 /test_grafo
 /test_bfs
+/test_dfs
 
 # Ficheros temporales que crea tests/test_grafo.cpp en el directorio donde se ejecuta
 /t[1-6].txt

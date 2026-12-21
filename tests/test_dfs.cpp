@@ -1,18 +1,14 @@
 // Pruebas de src/dfs.cpp (parte de B).
 //
-// Compilar (desde la raiz del repo):
-//   g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc src/grafo.cpp src/dfs.cpp tests/test_dfs.cpp -o test_dfs
-// Ejecutar (el argumento es la carpeta data/processed generada por preprocesar.py):
-//   ./test_dfs ruta/a/data/processed
-//
-// Valores esperados de componentes: calculados en Python (scipy) sobre los mismos
-// ficheros ego_<id>_sin_ego.graph, de forma independiente a este codigo.
+// Compilar y ejecutar (desde la raiz del repo): make test
+// Solo este test:  make test_dfs && ./test_dfs [fichero_de_aristas]
+// La parte de la red completa usa data/facebook_combined.txt, que genera
+// scripts/descargar_datos.py.
 #include "dfs.hpp"
 
 #include <algorithm>
 #include <iostream>
 #include <string>
-#include <utility>
 #include <vector>
 
 static int fallos = 0;
@@ -95,32 +91,12 @@ static void pruebas_ordenes(const Grafo& g) {
 }
 
 int main(int argc, char** argv) {
-    const std::string dir = argc > 1 ? argv[1] : "data/processed";
+    const std::string ruta = argc > 1 ? argv[1] : "data/facebook_combined.txt";
 
     pruebas_4_nodos();
 
-    const std::vector<std::pair<int, int>> esperados = {
-        {0, 5}, {107, 1}, {348, 1}, {414, 2}, {686, 1},
-        {698, 3}, {1684, 4}, {1912, 2}, {3437, 2}, {3980, 4}};
-    for (const auto& e : esperados) {
-        const std::string ruta = dir + "/egos/ego_" + std::to_string(e.first) + "_sin_ego.graph";
-        try {
-            Grafo g = leer_grafo(ruta);
-            int c = num_componentes(g);
-            std::cout << "ego " << e.first << " sin ego: n=" << g.n << " m=" << g.m
-                      << " componentes=" << c << " (esperadas " << e.second << ")\n";
-            CHECK(c == e.second, "componentes de " + ruta);
-            // Un grafo tiene ciclo si y solo si m > n - c
-            CHECK(tiene_ciclo(g) == (g.m > g.n - c), "tiene_ciclo coherente con m > n - c en " + ruta);
-        } catch (const std::exception& ex) {
-            ++fallos;
-            std::cerr << "FALLO: no se pudo leer " << ruta << ": " << ex.what() << "\n";
-        }
-    }
-
-    const std::string ruta_full = dir + "/facebook_combined.graph";
     try {
-        Grafo g = leer_grafo(ruta_full);
+        Grafo g = leer_grafo(ruta);
         std::cout << "red completa: n=" << g.n << " m=" << g.m << "\n";
         CHECK(g.n == 4039, "red completa: 4039 nodos");
         CHECK(g.m == 88234, "red completa: 88234 aristas");
@@ -144,7 +120,8 @@ int main(int argc, char** argv) {
         }
     } catch (const std::exception& ex) {
         ++fallos;
-        std::cerr << "FALLO: no se pudo leer " << ruta_full << ": " << ex.what() << "\n";
+        std::cerr << "FALLO: no se pudo leer " << ruta << ": " << ex.what()
+                  << "\n(ejecuta antes: python3 scripts/descargar_datos.py)\n";
     }
 
     std::cout << comprobaciones << " comprobaciones, " << fallos << " fallos\n";
