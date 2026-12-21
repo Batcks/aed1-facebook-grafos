@@ -1,4 +1,5 @@
 #include "bfs.hpp"
+#include "informe.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -220,5 +221,6 @@ int cmd_distancias(const Grafo& g, const std::vector<std::string>& args) {
     std::cout << "Diametro: " << r.diametro << (muestreado ? " (cota inferior)" : "") << "\n";
     std::cout << "Diametro efectivo (p90 interpolado): " << r.diametro_efectivo << "\n";
     std::cout << "Escrito " << ruta_hist << " y " << ruta_res << "\n";
+    informe_distancias(g, r, muestreado, origenes, dir);
     return 0;
 }

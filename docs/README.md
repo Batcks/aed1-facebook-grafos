@@ -63,9 +63,9 @@ requirements.txt   dependencias de Python
 | Codigo | `grafo.*` (lector), `bfs.*`, `main.cpp` | `dfs.*` (componentes, ciclos, eliminacion de nodos) |
 | Experimentos | Distancias, BFS completo y muestreado | Robustez (aleatorio vs por grado) |
 | Python | `descargar_datos.py` | `graficar.py` |
-| Memoria | Datos y BFS | DFS y robustez |
+| Memoria | Completo | - |
 
-Las decisiones importantes y la integracion del codigo se revisan entre ambos. Todo lo relacionado con el repositorio en GitHub (creacion, configuracion, subida de ficheros y mantenimiento) ha sido realizado por A. B ha trabajado sobre una copia local y ha entregado su parte a A para su inclusión en el repositorio.
+Las decisiones importantes y la integracion del codigo ha sido mayormente realizada por A. Todo lo relacionado con el repositorio en GitHub (creacion, configuracion, subida de ficheros y mantenimiento) ha sido realizado por A. B ha trabajado sobre una copia local y ha entregado su parte a A para su inclusión en el repositorio.
 
 ## Formato de resultados
 

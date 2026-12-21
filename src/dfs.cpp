@@ -1,5 +1,5 @@
 #include "dfs.hpp"
-
+#include "informe.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -236,5 +236,7 @@ int cmd_robustez(const Grafo& g, const std::vector<std::string>& args) {
     std::cout << "Robustez: " << repeticiones << " repeticiones aleatorias (semilla " << semilla
               << ") y ataque por mayor grado\n";
     std::cout << "Escrito " << ruta << "\n";
+    out.close();   // para que el CSV este completo antes de leerlo
+    informe_robustez(g, dir, componentes_original, tiene_ciclo(g));
     return 0;
 }
